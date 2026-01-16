@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍿 Project Popcorn - AI Chatbot</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🍿 Project Popcorn</h1>
+            <p class="subtitle">Streaming AI Chatbot with RAG & Guardrails</p>
+            <div class="status-bar">
+                <span id="status-indicator" class="status-indicator">●</span>
+                <span id="status-text">Loading...</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Chat Container -->
+            <div class="chat-container">
+                <div id="chat-messages" class="chat-messages">
+                    <div class="welcome-message">
+                        <h2>👋 歡迎使用 Project Popcorn!</h2>
+                        <p>這是一個實驗性的即時串流 Chatbot 系統，整合了：</p>
+                        <ul>
+                            <li>⚡ <strong>即時串流</strong> - Server-Sent Events (SSE)</li>
+                            <li>🧠 <strong>RAG 檢索</strong> - 知識庫增強生成</li>
+                            <li>🛡️ <strong>安全圍欄</strong> - AI Guardrails</li>
+                        </ul>
+                        <p>開始與 AI 對話吧！</p>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-container">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="message-input" 
+                            class="message-input" 
+                            placeholder="輸入你的訊息..."
+                            rows="1"
+                        ></textarea>
+                        <button id="send-button" class="send-button" title="發送 (Enter)">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="input-footer">
+                        <label class="toggle-container">
+                            <input type="checkbox" id="rag-toggle" checked>
+                            <span class="toggle-label">🧠 啟用 RAG 檢索</span>
+                        </label>
+                        <button id="clear-button" class="clear-button" title="清除對話">
+                            🗑️ 清除
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>📊 知識庫管理</h3>
+                    <div class="stats" id="knowledge-stats">
+                        <p>總知識塊數: <strong id="chunk-count">-</strong></p>
+                        <p>狀態: <strong id="kb-status">-</strong></p>
+                    </div>
+                    <button id="refresh-stats-button" class="secondary-button">
+                        🔄 更新統計
+                    </button>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>📤 上傳文件</h3>
+                    <div class="upload-area">
+                        <input type="file" id="file-input" accept=".txt,.md" hidden>
+                        <button id="upload-button" class="secondary-button">
+                            📁 選擇檔案
+                        </button>
+                        <p class="upload-hint">支援 .txt, .md 格式</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>⚙️ 設定</h3>
+                    <div class="settings">
+                        <p class="setting-item">
+                            <span>Guardrail Model:</span>
+                            <code id="guardrail-model">-</code>
+                        </p>
+                        <p class="setting-item">
+                            <span>Generation Model:</span>
+                            <code id="generation-model">-</code>
+                        </p>
+                        <p class="setting-item">
+                            <span>RAG Top-K:</span>
+                            <code id="rag-topk">-</code>
+                        </p>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
