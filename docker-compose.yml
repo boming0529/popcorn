@@ -1,0 +1,43 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg15
+    container_name: popcorn_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-popcorn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-popcorn_password}
+      POSTGRES_DB: ${POSTGRES_DB:-popcorn_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U popcorn"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: popcorn_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-popcorn}:${POSTGRES_PASSWORD:-popcorn_password}@postgres:5432/${POSTGRES_DB:-popcorn_db}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      GUARDRAIL_MODEL_NAME: ${GUARDRAIL_MODEL_NAME:-google/gemini-flash-1.5}
+      GENERATION_MODEL_NAME: ${GENERATION_MODEL_NAME:-openai/gpt-4-turbo}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./src:/app/src
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  postgres_data:
